@@ -63,6 +63,14 @@ void MainWindow::setupDeviceConnectionGui(QFrame * container){
     connectBtn->setCursor(Qt::PointingHandCursor);
     connectionLayout->addWidget(connectBtn, 0, Qt::AlignLeft);
 
+    /*! Animated "CONNECTING..." while the connection runs in the DeviceConnector thread */
+    connectingTmr = new QTimer(this);
+    connectingTmr->setInterval(400);
+    connect(connectingTmr, &QTimer::timeout, this, [this]() {
+        connectingDots = (connectingDots + 1) % 4;
+        this->updateConnectingText();
+    });
+
     connectionInfoLbl = new QLabel("");
     connectionInfoLbl->setObjectName("notificationText");
     connectionInfoLbl->setVisible(false);
@@ -422,16 +430,33 @@ void MainWindow::setConnecting(bool flag) {
     bool devicesAvailable = devicesComboBox->count() > 0;
 
     if (flag) {
-        connectBtn->setText("CONNECTING");
+        connectingDots = 0;
+        this->updateConnectingText();
+        connectingTmr->start();
         connectBtn->setEnabled(false);
         devicesComboBox->setEnabled(false);
 
     } else {
+        connectingTmr->stop();
         connectBtn->setText("CONNECT");
         connectBtn->setChecked(false);
         connectBtn->setEnabled(devicesAvailable);
         devicesComboBox->setEnabled(devicesAvailable);
     }
+
+    // the locked button is shown as busy
+    connectBtn->setProperty("connecting", flag);
+    connectBtn->style()->unpolish(connectBtn);
+    connectBtn->style()->polish(connectBtn);
+    connectBtn->update();
+}
+
+/*! "CONNECTING" to "CONNECTING..."
+ *  The missing dots are replaced by U+2008 (PUNCTUATION SPACE, as wide as a period)
+ */
+void MainWindow::updateConnectingText() {
+    static const QChar punctuationSpace(0x2008);
+    connectBtn->setText("CONNECTING" + QString(connectingDots, '.') + QString(3 - connectingDots, punctuationSpace));
 }
 
 void MainWindow::connectDevice(bool flag, ErrorCodes_t err) {

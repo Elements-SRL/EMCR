@@ -6,6 +6,7 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QComboBox>
+#include <QTimer>
 #include <QPushButton>
 #include <qscrollarea.h>
 
@@ -83,6 +84,11 @@ public slots:
     void onOnTimeRead(Measurement_t onTime);
 
 private:
+    void updateConnectingText();
+
+    QTimer * connectingTmr = nullptr;   // Animates the "CONNECTING..." text
+    int connectingDots = 0;
+
     typedef enum {
         ResetHwHelpDlg,
         AboutDlg,
