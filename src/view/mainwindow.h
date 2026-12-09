@@ -62,7 +62,8 @@ public:
     RecordSettingsDialog * getRecordSettingsDialog();
     PlotPreferencesDialog * getPlotPreferencesDialog();
     void setDevicesList(std::vector <std::string> devicesList);
-    void setConnectedDeviceIdx(int idx);
+    void setConnectedSerial(const QString &serial);
+    void setConnecting(bool flag);
     void connectDevice(bool flag, ErrorCodes_t err);
     void showHideConnectedDevice(bool flag);
 
@@ -141,6 +142,7 @@ private:
     QStackedWidget * connectionDeviceStack = nullptr;
     QFrame * deviceViewer = nullptr;
     QComboBox * devicesComboBox = nullptr;
+    QString connectedSerial;  /*!< Serial of the device actually connected (empty when disconnected) */
     QPushButton * connectBtn = nullptr;
     QPushButton * disconnectBtn = nullptr;
 

@@ -76,6 +76,11 @@ private:
     bool introMinDurationPassed = false;
     bool firstDeviceScanDone = false;
 
+    /*! Connection state: device lists delivered while connecting/connected must not touch the selection */
+    bool connecting = false;
+    QString connectingSerial;
+    std::vector <std::string> lastDevicesList;
+
     DeviceDetector * deviceDetector = nullptr;
     QThread deviceDetectorThread;
 
@@ -117,7 +122,6 @@ signals:
     void startDetecting();
     void stopDetecting();
     void devicesListChanged(std::vector <std::string> devicesList);
-    void setConnectedDeviceIdx(int connectedDeviceIdx);
     void connectDevice(bool flag, ErrorCodes_t err);
 };
 
