@@ -26,15 +26,18 @@ GapFreeController::GapFreeController(ApplicationStatus* appStatus, DeviceDataPro
 
     connect(gapFreeWidget, &GapFreeWidget::sigStartRecording, this, [=]() {
         this->onRecordingRequest(true);
+        mw->enableRecordingSettings(false);
     });
     connect(gapFreeWidget, &GapFreeWidget::sigStopRecording, this, [=]() {
         this->onRecordingRequest(false);
+          mw->enableRecordingSettings(true);
     });
     connect(gapFreeWidget, &GapFreeWidget::sigAutoZoom, this, [=]() {
         dbbovc->getPlot()->onAutoZoom({QwtPlot::yLeft, QwtPlot::yRight});
     });
     connect(abfDataWriterConsumer, &DataWriterConsumer::sigRecording, [=](bool flag) {
         this->onRecordingExecution(flag);
+        mw->enableRecordingSettings(!flag);
         dc->handleRecording(flag);
     });
     connect(this, &GapFreeController::sigStartRecording, this, &GapFreeController::onStartRecording);

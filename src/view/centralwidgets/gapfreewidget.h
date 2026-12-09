@@ -20,6 +20,7 @@ private:
     QPushButton* btnZoomIn = nullptr;
     QPushButton* btnZoomOut = nullptr;
     RecordingWidget* recordingWg = nullptr;
+    QPushButton* advancedSettingsBtn = nullptr;
 
 public:
     GapFreeWidget(BigPlot* plot, QWidget* parent = nullptr);

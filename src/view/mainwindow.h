@@ -74,6 +74,7 @@ public:
     void restoreUISettings();
     void saveUISettings();
     void disconnectDevice();
+    void enableRecordingSettings(bool flag);
 
 public slots:
     void onNeedToChangeModelCellMsg(QString msg);

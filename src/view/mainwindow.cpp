@@ -912,3 +912,11 @@ void MainWindow::showConnectionInfo(const QString &text, Notification level) {
     this->connectionInfoLbl->style()->unpolish(this->connectionInfoLbl);
     this->connectionInfoLbl->style()->polish(this->connectionInfoLbl);
 }
+
+
+/* Disables/enables the Gapfree advanced recording settings.
+ * Useful to prevent opening while recording is in progress.
+ */
+void MainWindow::enableRecordingSettings(bool flag){
+    this->actionRecordingSettings->setEnabled(flag);
+}
