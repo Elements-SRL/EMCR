@@ -192,7 +192,7 @@ GapFreeWidget::GapFreeWidget(BigPlot* plot, QWidget* parent):
     mainLayout->addWidget(recordingWg);
 
     // Button for opening Gapfree recording settings
-    auto advancedSettingsBtn = new QPushButton(this);
+    advancedSettingsBtn = new QPushButton(this);
     advancedSettingsBtn->setObjectName("advRecordingSettings");
     advancedSettingsBtn->setMaximumWidth(212);
     advancedSettingsBtn->setText("  advanced settings");
@@ -215,5 +215,6 @@ GapFreeWidget::GapFreeWidget(BigPlot* plot, QWidget* parent):
 
 void GapFreeWidget::setRecording(bool flag){
     this->recordingWg->setRecording(flag);
+    advancedSettingsBtn->setEnabled(!flag);
 }
 
