@@ -1160,6 +1160,13 @@ QComboBox#deviceCombo{
     width: 195px;
 }
 
+/* Connect button while connecting: locked (disabled) shown as busy */
+QPushButton#connectBtn[connecting="true"]:disabled {
+    background-color: @ACCENT_BG;
+    border-color: @ACCENT;
+    color: @TEXT_DEFAULT;
+}
+
 QLabel#deviceConnectedLbl {
     background-color: @CONTROL_BG;
     padding: 5px 7px;

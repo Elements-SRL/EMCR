@@ -6,6 +6,7 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QComboBox>
+#include <QTimer>
 #include <QPushButton>
 #include <qscrollarea.h>
 
@@ -62,7 +63,8 @@ public:
     RecordSettingsDialog * getRecordSettingsDialog();
     PlotPreferencesDialog * getPlotPreferencesDialog();
     void setDevicesList(std::vector <std::string> devicesList);
-    void setConnectedDeviceIdx(int idx);
+    void setConnectedSerial(const QString &serial);
+    void setConnecting(bool flag);
     void connectDevice(bool flag, ErrorCodes_t err);
     void showHideConnectedDevice(bool flag);
 
@@ -83,6 +85,11 @@ public slots:
     void onOnTimeRead(Measurement_t onTime);
 
 private:
+    void updateConnectingText();
+
+    QTimer * connectingTmr = nullptr;   // Animates the "CONNECTING..." text
+    int connectingDots = 0;
+
     typedef enum {
         ResetHwHelpDlg,
         AboutDlg,
@@ -142,6 +149,7 @@ private:
     QStackedWidget * connectionDeviceStack = nullptr;
     QFrame * deviceViewer = nullptr;
     QComboBox * devicesComboBox = nullptr;
+    QString connectedSerial;  /*!< Serial of the device actually connected (empty when disconnected) */
     QPushButton * connectBtn = nullptr;
     QPushButton * disconnectBtn = nullptr;
 

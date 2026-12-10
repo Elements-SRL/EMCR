@@ -63,6 +63,14 @@ void MainWindow::setupDeviceConnectionGui(QFrame * container){
     connectBtn->setCursor(Qt::PointingHandCursor);
     connectionLayout->addWidget(connectBtn, 0, Qt::AlignLeft);
 
+    /*! Animated "CONNECTING..." while the connection runs in the DeviceConnector thread */
+    connectingTmr = new QTimer(this);
+    connectingTmr->setInterval(400);
+    connect(connectingTmr, &QTimer::timeout, this, [this]() {
+        connectingDots = (connectingDots + 1) % 4;
+        this->updateConnectingText();
+    });
+
     connectionInfoLbl = new QLabel("");
     connectionInfoLbl->setObjectName("notificationText");
     connectionInfoLbl->setVisible(false);
@@ -380,16 +388,22 @@ RecordSettingsDialog * MainWindow::getRecordSettingsDialog() {
 
 void MainWindow::setDevicesList(std::vector <std::string> devicesList) {
     if (devicesList.size() > 0) {
+        /*! Keep the user's selection when the list is rebuilt */
+        QString previousSelection = devicesComboBox->currentText();
         devicesComboBox->clear();
 
         for (unsigned int idx = 0; idx < devicesList.size(); idx++) {
             QString deviceName = QString::fromStdString(devicesList[idx]);
             devicesComboBox->addItem(deviceName);
         }
+        int previousIdx = devicesComboBox->findText(previousSelection);
+        if (previousIdx >= 0) {
+            devicesComboBox->setCurrentIndex(previousIdx);
+        }
         devicesComboBox->setEnabled(true);
         connectBtn->setEnabled(true);
-
-    } else {
+    }
+    else {
         devicesComboBox->clear();
 
         devicesComboBox->setEnabled(false);
@@ -401,8 +415,48 @@ PlotPreferencesDialog * MainWindow::getPlotPreferencesDialog() {
     return plotPreferencesDlg;
 }
 
-void MainWindow::setConnectedDeviceIdx(int idx) {
-    devicesComboBox->setCurrentIndex(idx);
+void MainWindow::setConnectedSerial(const QString &serial) {
+    connectedSerial = serial;
+
+    /*! Align the (disabled) combo box with the device actually connected */
+    int idx = devicesComboBox->findText(serial);
+    if (idx >= 0) {
+        devicesComboBox->setCurrentIndex(idx);
+    }
+}
+
+/*! Connection in progress: button and combo box are locked until the connection attempt ends */
+void MainWindow::setConnecting(bool flag) {
+    bool devicesAvailable = devicesComboBox->count() > 0;
+
+    if (flag) {
+        connectingDots = 0;
+        this->updateConnectingText();
+        connectingTmr->start();
+        connectBtn->setEnabled(false);
+        devicesComboBox->setEnabled(false);
+    }
+    else {
+        connectingTmr->stop();
+        connectBtn->setText("CONNECT");
+        connectBtn->setChecked(false);
+        connectBtn->setEnabled(devicesAvailable);
+        devicesComboBox->setEnabled(devicesAvailable);
+    }
+
+    // the locked button is shown as busy
+    connectBtn->setProperty("connecting", flag);
+    connectBtn->style()->unpolish(connectBtn);
+    connectBtn->style()->polish(connectBtn);
+    connectBtn->update();
+}
+
+/*! "CONNECTING" to "CONNECTING..."
+ *  The missing dots are replaced by U+2008 (PUNCTUATION SPACE, as wide as a period)
+ */
+void MainWindow::updateConnectingText() {
+    static const QChar punctuationSpace(0x2008);
+    connectBtn->setText("CONNECTING" + QString(connectingDots, '.') + QString(3 - connectingDots, punctuationSpace));
 }
 
 void MainWindow::connectDevice(bool flag, ErrorCodes_t err) {
@@ -413,32 +467,33 @@ void MainWindow::connectDevice(bool flag, ErrorCodes_t err) {
             devicesComboBox->setEnabled(false);
             this->createGuiControls();
             connectBtn->setChecked(true);
-
-        } else {
+        }
+        else {
             if (err == ErrorFtdiDriverNotFound) {
                 std::string details;
                 MessageDispatcher::getFtdiDriverStatus(details);
                 ErrorManager e(err, commLibCode2info(err) + "\n\nDetails: " + QString::fromStdString(details));
-            } else if (err == ErrorCyUsbDriverNotFound) {
+            }
+            else if (err == ErrorCyUsbDriverNotFound) {
                 std::string details;
                 MessageDispatcher::getCyUsbDriverStatus(details);
                 ErrorManager e(err, commLibCode2info(err) + "\n\nDetails: " + QString::fromStdString(details));
-            } else if (err == ErrorOkDriverNotFound) {
+            }
+            else if (err == ErrorOkDriverNotFound) {
                 std::string details;
                 MessageDispatcher::getOkDriverStatus(details);
                 ErrorManager e(err, commLibCode2info(err) + "\n\nDetails: " + QString::fromStdString(details));
-            } else {
+            }
+            else {
                 ErrorManager e(err);
             }
-            connectBtn->setChecked(false);
-            connectBtn->setText("CONNECT");
+            this->setConnecting(false);
         }
-
-    } else {
-        connectBtn->setText("CONNECT");
-        connectBtn->setChecked(false);
+    }
+    else {
         this->destroyGuiControls();
-        devicesComboBox->setEnabled(true);
+        connectedSerial.clear();
+        this->setConnecting(false);
     }
 }
 
@@ -734,7 +789,7 @@ void MainWindow::onOpenDialog(Dialogs_t type) {
         break;
     }
     case DeviceInfoDlg: {
-        DeviceInfoDialog a(msgDisp, devicesComboBox->currentText(), deviceOnTimeElapsed, this);
+        DeviceInfoDialog a(msgDisp, this->getSelectedSerialNumber(), deviceOnTimeElapsed, this);
         a.exec();
         break;
     }
@@ -826,7 +881,7 @@ void MainWindow::showHideConnectedDevice(bool flag){
         if (logoLabel) logoLabel->setVisible(false);
         this->connectionDeviceStack->setCurrentIndex(1);
 
-        QString connected = QString("%1 <span style='color:#4CAF50;'>●</span>").arg(getSelectedSerialNumber());
+        QString connected = QString("%1 <span style='color:#4CAF50;'>●</span>").arg(connectedSerial);
         this->deviceConnectedLbl->setText(connected);
 
         clearConnectionInfo();
@@ -840,8 +895,8 @@ void MainWindow::showHideConnectedDevice(bool flag){
             setWindowFlag(Qt::WindowMaximizeButtonHint, true);
             this->show();
         });
-
-    } else {
+    }
+    else {
         // --- STATUS: DEVICE NOT CONNECTED ---
 
         if (mainGrid) mainGrid->setContentsMargins(40, 40, 40, 40);

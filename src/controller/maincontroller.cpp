@@ -88,45 +88,32 @@ void MainController::setSplash(SplashView *s){
 }
 
 void MainController::onDevicesListChanged(std::vector <std::string> devicesList) {
+    lastDevicesList = devicesList;
+
+    /*! stopDetecting is a queued signal: the detector can still deliver a scan made while
+     *  the device was being opened (the list may then lack the device or be reordered).
+     *  While connecting/connected the combo box must keep the selected device:
+     *  the last list is applied when the device is disconnected */
+    if (connecting || msgDisp != nullptr) {
+        return;
+    }
+
     this->mainWindow->setDevicesList(devicesList);
 
     // At least one scan done
     firstDeviceScanDone = true;
 
     checkReadyToSwitchFromSplash();
-
-    if (devicesList.size() > 0) {
-        if (msgDisp != nullptr) {
-            std::string sn;
-            msgDisp->getSerialNumber(sn);
-            QString connectedDeviceName = QString::fromStdString(sn);
-
-            int connectedDeviceIdx = -1;
-            for (unsigned int idx = 0; idx < devicesList.size(); idx++) {
-                QString deviceName = QString::fromStdString(devicesList[idx]);
-                if (connectedDeviceName == deviceName) {
-                    connectedDeviceIdx = (int)idx;
-                }
-            }
-
-            if (connectedDeviceIdx >= 0) {
-                mainWindow->setConnectedDeviceIdx(connectedDeviceIdx);
-
-            } else {
-                this->destroyControllers();
-                mainWindow->connectDevice(false, Success);
-            }
-        }
-    }
 }
 
 void MainController::onConnect(bool flag) {
     emit stopDetecting();
-    QPushButton * connectBtn = mainWindow->getConnectButton();
     QString serial = mainWindow->getSelectedSerialNumber();
 
     if (flag) {
-        connectBtn->setText("CONNECTING");
+        connecting = true;
+        connectingSerial = serial;
+        mainWindow->setConnecting(true);  /* Locks button and combo box until onDeviceConnected */
         deviceConnector->setDeviceId(serial);
         deviceConnector->start();
     }
@@ -148,6 +135,10 @@ void MainController::onConnect(bool flag) {
             msgDisp = nullptr;
             mainWindow->setMessageDispatcher(msgDisp);
         }
+
+        connecting = false;
+        // Lists received while connected were not applied
+        mainWindow->setDevicesList(lastDevicesList);
 
         emit startDetecting();
     }
@@ -172,6 +163,10 @@ void MainController::onDisconnect() {
         mainWindow->setMessageDispatcher(msgDisp);
     }
 
+    connecting = false;
+    // Lists received while connected were not applied
+    mainWindow->setDevicesList(lastDevicesList);
+
     emit startDetecting();
 
     // Centering the main window
@@ -194,15 +189,22 @@ void MainController::onResetHw() {
 
 void MainController::onDeviceConnected(ErrorCodes_t ret) {
     bool connectionSuccessful = (ret == Success);
+    connecting = false;
 
     if (connectionSuccessful) {
-        mainWindow->showHideConnectedDevice(true);
         msgDisp = deviceConnector->getMessageDispatcher();
+        mainWindow->setMessageDispatcher(msgDisp);
+
+        std::string sn;
+        msgDisp->getSerialNumber(sn);
+        QString connectedSerial = sn.empty() ? connectingSerial : QString::fromStdString(sn);
+        mainWindow->setConnectedSerial(connectedSerial);
+
+        mainWindow->showHideConnectedDevice(true);
         notifyCalibrationStatus();  /* Notifies calibration errors/status to user */
 
         msgDisp->getChannelNumberFeatures(voltageChannelsNumber, currentChannelsNumber);
         msgDisp->getBoardsNumberFeatures(boardsNumber);
-        mainWindow->setMessageDispatcher(msgDisp);
 
         mainWindow->connectDevice(true, ret);
         this->onMainWindowCreated();
