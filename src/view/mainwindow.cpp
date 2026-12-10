@@ -402,8 +402,8 @@ void MainWindow::setDevicesList(std::vector <std::string> devicesList) {
         }
         devicesComboBox->setEnabled(true);
         connectBtn->setEnabled(true);
-
-    } else {
+    }
+    else {
         devicesComboBox->clear();
 
         devicesComboBox->setEnabled(false);
@@ -435,8 +435,8 @@ void MainWindow::setConnecting(bool flag) {
         connectingTmr->start();
         connectBtn->setEnabled(false);
         devicesComboBox->setEnabled(false);
-
-    } else {
+    }
+    else {
         connectingTmr->stop();
         connectBtn->setText("CONNECT");
         connectBtn->setChecked(false);
@@ -467,27 +467,30 @@ void MainWindow::connectDevice(bool flag, ErrorCodes_t err) {
             devicesComboBox->setEnabled(false);
             this->createGuiControls();
             connectBtn->setChecked(true);
-
-        } else {
+        }
+        else {
             if (err == ErrorFtdiDriverNotFound) {
                 std::string details;
                 MessageDispatcher::getFtdiDriverStatus(details);
                 ErrorManager e(err, commLibCode2info(err) + "\n\nDetails: " + QString::fromStdString(details));
-            } else if (err == ErrorCyUsbDriverNotFound) {
+            }
+            else if (err == ErrorCyUsbDriverNotFound) {
                 std::string details;
                 MessageDispatcher::getCyUsbDriverStatus(details);
                 ErrorManager e(err, commLibCode2info(err) + "\n\nDetails: " + QString::fromStdString(details));
-            } else if (err == ErrorOkDriverNotFound) {
+            }
+            else if (err == ErrorOkDriverNotFound) {
                 std::string details;
                 MessageDispatcher::getOkDriverStatus(details);
                 ErrorManager e(err, commLibCode2info(err) + "\n\nDetails: " + QString::fromStdString(details));
-            } else {
+            }
+            else {
                 ErrorManager e(err);
             }
             this->setConnecting(false);
         }
-
-    } else {
+    }
+    else {
         this->destroyGuiControls();
         connectedSerial.clear();
         this->setConnecting(false);
@@ -786,7 +789,7 @@ void MainWindow::onOpenDialog(Dialogs_t type) {
         break;
     }
     case DeviceInfoDlg: {
-        DeviceInfoDialog a(msgDisp, connectedSerial, deviceOnTimeElapsed, this);
+        DeviceInfoDialog a(msgDisp, this->getSelectedSerialNumber(), deviceOnTimeElapsed, this);
         a.exec();
         break;
     }
@@ -892,8 +895,8 @@ void MainWindow::showHideConnectedDevice(bool flag){
             setWindowFlag(Qt::WindowMaximizeButtonHint, true);
             this->show();
         });
-
-    } else {
+    }
+    else {
         // --- STATUS: DEVICE NOT CONNECTED ---
 
         if (mainGrid) mainGrid->setContentsMargins(40, 40, 40, 40);
