@@ -493,6 +493,11 @@ QScrollBar::add-line:horizontal {
 QAbstractScrollArea {
     background-color: transparent;
 }
+
+QAbstractScrollArea::corner {
+    background: @SCROLL_TRACK;
+    border: none;
+}
  
 
 /* ========================================================================= */
@@ -1523,6 +1528,20 @@ QDockWidget#autoDeclogger[floating="true"] #poreHeaderContainer {
     border-right: none;
 }
 
+/* COMPENSATION CONTROLS */
+QDockWidget#compensationControlsDw[floating="true"] #voltageClampWidget {
+    border-left: none;
+}
+QDockWidget#compensationControlsDw[floating="true"] #currentClampWidget {
+    border-right: none;
+}
+
+QDockWidget#compensationControlsDw[floating="true"] #customFooter {
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+}
+
 
 /* ========================================= */
 /* --- APP DOCK WIDGETS WINDOW BAR ---       */
@@ -2166,9 +2185,24 @@ ColorSelectionButton {
 /* --- COMPENSATION CONTROLS                                                 */
 /* ========================================================================= */
 
-QFrame#compensationControlsScrollContainer{
+QDockWidget#compensationControlsDw{
+    background: @SURFACE_PANEL;
+}
+
+QFrame#compensationControlsScrollContainer {
     background: @SURFACE_INSET;
+    border-radius: 4px;
+}
+
+QWidget#voltageClampWidget{
+    background: @SURFACE_PANEL;
+    border: none;
     border-left: 1px solid @BORDER_DEFAULT;
+}
+
+QWidget#currentClampWidget{
+    background: @SURFACE_PANEL;
+    border: none;
     border-right: 1px solid @BORDER_DEFAULT;
 }
 
