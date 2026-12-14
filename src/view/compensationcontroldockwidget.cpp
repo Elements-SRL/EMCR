@@ -15,11 +15,16 @@ CompensationControlDockWidget::CompensationControlDockWidget(MessageDispatcher *
 
     msgDisp->getChannelNumberFeatures(voltageChannelsNum, currentChannelsNum);
 
-    QWidget * bigMainWg = new QWidget();
-    QVBoxLayout * vLayout = new QVBoxLayout(bigMainWg);
+    QWidget * centralWidget = new QWidget();
+    centralWidget->setObjectName("compensationControlCentralWidget");
+    QVBoxLayout * vLayout = new QVBoxLayout(centralWidget);
     QHBoxLayout * intermedHorLayout = new QHBoxLayout();
     QWidget * vcMainWg = new QWidget();
+    vcMainWg->setObjectName("voltageClampWidget");
+    vcMainWg->setProperty("floatingAware", true);
     QWidget * ccMainWg = new QWidget();
+    ccMainWg->setObjectName("currentClampWidget");
+    ccMainWg->setProperty("floatingAware", true);
     QVBoxLayout * vcVerLayout = new QVBoxLayout;
     QVBoxLayout * ccVerLayout = new QVBoxLayout;
     QWidget * vcCompControlsWg = new QWidget();
@@ -27,13 +32,13 @@ CompensationControlDockWidget::CompensationControlDockWidget(MessageDispatcher *
     QGridLayout * mainVcGridLayout = this->getLayoutWithScrollBar(vcCompControlsWg);
     QGridLayout * mainCcGridLayout = this->getLayoutWithScrollBar(ccCompControlsWg);
 
-    bigMainWg->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+    centralWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
     this->setWindowTitle("Compensation controls");
-    this->setWidget(bigMainWg);
+    this->setWidget(centralWidget);
     setObjectName("compensationControlsDw");
 
-    vLayout->setContentsMargins(0, 0, 0, 2);
-    vLayout->setSpacing(1);
+    vLayout->setContentsMargins(0, 0, 0, 0);
+    vLayout->setSpacing(0);
     vLayout->addLayout(intermedHorLayout);
 
     intermedHorLayout -> addWidget(vcMainWg);
@@ -397,7 +402,7 @@ CompensationControlDockWidget::CompensationControlDockWidget(MessageDispatcher *
         ccCfastSpinBox->setDecimals(compensationFeatures[0].decimals());
         hbsCcCfast[0]->addWidget(ccCfastSpinBox);
 
-        connect(ccCfastSpinBox, &QDoubleSpinBox::editingFinished, this, [=] () {
+        connect(ccCfastSpinBox, &QDoubleSpinBox::editingFinished, this, [=, this] () {
             auto value = ccCfastSpinBox->value();
             for (auto c : ccCfastSpinBoxes) {
                 c->setValue(value);
@@ -443,9 +448,18 @@ CompensationControlDockWidget::CompensationControlDockWidget(MessageDispatcher *
 
     /*! here we restart with the main vertical VLayout*/
     QPushButton* applyButton = new QPushButton("Apply");
-    vLayout->addWidget(applyButton);
     connect(applyButton, &QPushButton::clicked, this, &CompensationControlDockWidget::onApplyButtonClicked);
+
+    QFrame* footerFrame = new QFrame();
+    footerFrame->setObjectName("customFooter");
+    footerFrame->setProperty("floatingAware", true); // border depends on the dock floating state, see MainWindow::setDockWidget
+    QHBoxLayout* applyBtnLayout = new QHBoxLayout(footerFrame);
+    applyBtnLayout->setContentsMargins(8, 8, 8, 8);
+
+    applyBtnLayout->addWidget(applyButton);
+    vLayout->addWidget(footerFrame);
 }
+
 
 QGridLayout * CompensationControlDockWidget::getLayoutWithScrollBar(QWidget * widget) {
     QVBoxLayout * vl = new QVBoxLayout;
@@ -463,10 +477,11 @@ QGridLayout * CompensationControlDockWidget::getLayoutWithScrollBar(QWidget * wi
     QFrame * scrollWg = new QFrame;
     scrollArea->setWidget(scrollWg);
     scrollWg->setObjectName("compensationControlsScrollContainer");
+    scrollWg->setProperty("floatingAware", true);
 
     QGridLayout * scrollHl = new QGridLayout;
-    scrollHl->setContentsMargins(0, 0, 20, 0);
-    scrollHl->setSpacing(1);
+    scrollHl->setContentsMargins(10, 10, 10, 10);
+    scrollHl->setSpacing(4);
     scrollWg->setLayout(scrollHl);
 
     return scrollHl;
