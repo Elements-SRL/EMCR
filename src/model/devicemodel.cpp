@@ -19,6 +19,7 @@ DeviceModel::DeviceModel(ApplicationStatus * appStatus, DeviceControlDockWidget 
     view->cutoffLbl->setText(view->cutoffLbl->text() + " (" + finalSamplingRateUnit + ")");
     view->digFiltCutoffFreqSbx->setRange(1.0/finalSamplingRateMultiplier, maxCutoffFrequency.value);
     view->digFiltCutoffFreqSbx->setValue(cutoffFrequency.value);
+    digFiltOrder = view->digFiltOrderSbx->value();
 
     this->updateDownsamplingAndFilteringSettings();
 
@@ -27,6 +28,7 @@ DeviceModel::DeviceModel(ApplicationStatus * appStatus, DeviceControlDockWidget 
     connect(view->digFiltBtn, &ActivationButton::clicked, this, &DeviceModel::onDigFiltEnabled);
     connect(view->digFiltTypeCbx, QOverload <int>::of(&QComboBox::currentIndexChanged), this, &DeviceModel::onDigFiltSettingsChanged);
     connect(view->digFiltCutoffFreqSbx, &QSpinBox::editingFinished, this, &DeviceModel::onDigFiltSettingsChanged);
+    connect(view->digFiltOrderSbx, QOverload <int>::of(&QSpinBox::valueChanged), this, &DeviceModel::onDigFiltSettingsChanged);
 }
 
 void DeviceModel::onSamplingrateSelected(int idx) {
@@ -57,19 +59,21 @@ void DeviceModel::onDigFiltEnabled() {
     digFiltEnabledFlag = view->digFiltBtn->isChecked();
     digFiltEnabledUserFlag = digFiltEnabledFlag;
     this->updateDownsamplingAndFilteringSettings();
-    emit sigDigitalFilterChanged(cutoffFrequency, digFiltLowPassFlag, digFiltEnabledFlag);
+    emit sigDigitalFilterChanged(cutoffFrequency, digFiltLowPassFlag, digFiltOrder, digFiltEnabledFlag);
 }
 
 void DeviceModel::onDigFiltSettingsChanged() {
     if (cutoffFrequency.value == view->digFiltCutoffFreqSbx->value()
-            && (digFiltLowPassFlag == (view->digFiltTypeCbx->currentIndex() == 0))) {
+            && (digFiltLowPassFlag == (view->digFiltTypeCbx->currentIndex() == 0))
+            && digFiltOrder == view->digFiltOrderSbx->value()) {
         return;
     }
     cutoffFrequency = {view->digFiltCutoffFreqSbx->value(), DIG_FILT_CUTOFF_FREQ_UNIT_PFX, "Hz"};
     digFiltLowPassFlag = view->digFiltTypeCbx->currentIndex() == 0;
     digFiltLowPassUserFlag = digFiltLowPassFlag;
+    digFiltOrder = view->digFiltOrderSbx->value();
     this->updateDownsamplingAndFilteringSettings();
-    emit sigDigitalFilterChanged(cutoffFrequency, digFiltLowPassFlag, digFiltEnabledFlag);
+    emit sigDigitalFilterChanged(cutoffFrequency, digFiltLowPassFlag, digFiltOrder, digFiltEnabledFlag);
 }
 
 void DeviceModel::updateDownsamplingAndFilteringSettings() {

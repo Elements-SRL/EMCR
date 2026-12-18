@@ -33,6 +33,7 @@ private:
     bool digFiltLowPassFlag = true;
     bool digFiltEnabledUserFlag = false;
     bool digFiltLowPassUserFlag = true;
+    int digFiltOrder = 1;
     Measurement_t cutoffFrequency = {0.0, UnitPfxKilo, "Hz"};
     Measurement_t maxCutoffFrequency = {0.0, UnitPfxKilo, "Hz"};
     Measurement_t samplingRate = {0.0, UnitPfxKilo, "Hz"};
@@ -41,7 +42,7 @@ private:
 
 signals:
     void sigDownsamplingRatioSelected(int ratio);
-    void sigDigitalFilterChanged(Measurement_t cutoffrequency, bool lowPassFlag, bool activeFlag);
+    void sigDigitalFilterChanged(Measurement_t cutoffrequency, bool lowPassFlag, int order, bool activeFlag);
 };
 
 #endif // DEVICEMODEL_H

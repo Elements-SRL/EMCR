@@ -25,6 +25,7 @@
 #define DCW_SAMPLING_RATE_TITLE "Sampling Rates"
 #define DCW_DOWNSAMPLING_RATIO_TITLE "Downsampling Ratio"
 #define DCW_DIGITAL_FILTER_TITLE "Digital Filter"
+#define DCW_DIGITAL_FILTER_MAX_ORDER 4
 #define DCW_CLMAPINGMODALITY_TITLE "Clamping Modality"
 
 class DeviceControlDockWidget : public QDockWidget{
@@ -48,6 +49,7 @@ public:
     QComboBox * digFiltTypeCbx = nullptr;
     QDoubleSpinBox * digFiltCutoffFreqSbx = nullptr;
     QLabel * cutoffLbl  = nullptr;
+    QSpinBox * digFiltOrderSbx = nullptr;
     QLabel * finalSamplingRateLbl = nullptr;
 
 private:

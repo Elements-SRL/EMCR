@@ -4,6 +4,7 @@
 
 #include "devicecontroldockwidget.h"
 #include <QScrollArea>
+#include <algorithm>
 #include "scrollshadow.h"
 
 #define TITLE "Device controls"
@@ -374,6 +375,29 @@ DeviceControlDockWidget::DeviceControlDockWidget(MessageDispatcher * msgDisp) :
 
     digFiltCutoffFreqSbx = new QDoubleSpinBox;
     cutoffLayout->addWidget(digFiltCutoffFreqSbx);
+
+    /* Filter order */
+
+    uint16_t maxDigFiltOrder = 1;
+    if (msgDisp->getMaxRawDataFilterOrderFeature(maxDigFiltOrder) != Success || maxDigFiltOrder < 1) {
+        maxDigFiltOrder = 1;
+    }
+    maxDigFiltOrder = std::min<uint16_t>(maxDigFiltOrder, DCW_DIGITAL_FILTER_MAX_ORDER);
+
+    QHBoxLayout* orderLayout = new QHBoxLayout();
+    orderLayout->setContentsMargins(11, 2, 8, 4);
+    orderLayout->setSpacing(4);
+    filterSectionLayout->addLayout(orderLayout);
+
+    QLabel * orderLbl = new QLabel("Order");
+    orderLayout->addWidget(orderLbl);
+    orderLayout->addStretch();
+
+    digFiltOrderSbx = new QSpinBox;
+    digFiltOrderSbx->setRange(1, maxDigFiltOrder);
+    digFiltOrderSbx->setValue(1);
+    digFiltOrderSbx->setEnabled(maxDigFiltOrder > 1);
+    orderLayout->addWidget(digFiltOrderSbx);
 
     QFrame* filterHeaderOutput = new QFrame();
     filterHeaderOutput->setObjectName("filterHeaderOutput");

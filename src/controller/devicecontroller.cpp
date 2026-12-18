@@ -206,8 +206,8 @@ void DeviceController::onDownsamplingRatioSelected(uint16_t selectedDownsampling
 }
 
 // Digital filter
-void DeviceController::onDigitalFilterSettingsChanged(Measurement_t cutoffrequency, bool lowPassFlag, bool activeFlag) {
-    appStatus->getMessageDispatcher()->setRawDataFilter(cutoffrequency, lowPassFlag, activeFlag);
+void DeviceController::onDigitalFilterSettingsChanged(Measurement_t cutoffrequency, bool lowPassFlag, int order, bool activeFlag) {
+    appStatus->getMessageDispatcher()->setRawDataFilter(cutoffrequency, lowPassFlag, (uint16_t)order, activeFlag);
 }
 // ADC Voltage Filter in CC set by Sampling rate
 

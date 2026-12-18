@@ -25,7 +25,7 @@ public slots:
     void onCcCurrentFilterSelected(uint16_t selectedCcCurrentFilterIndex);
     void onSamplingRateSelected(uint16_t selectedCcCurrentFilterIndex);
     void onDownsamplingRatioSelected(uint16_t selectedDownsamplingRatioIndex);
-    void onDigitalFilterSettingsChanged(Measurement_t cutoffrequency, bool lowPassFlag, bool activeFlag);
+    void onDigitalFilterSettingsChanged(Measurement_t cutoffrequency, bool lowPassFlag, int order, bool activeFlag);
     void onClampingModalitySelected(ClampingModality_t mode);
     void onCustomFlagSelected(uint32_t customFlagIdx, bool flag);
     void onCustomOptionSelected(uint32_t customOptionIdx, int idx);
