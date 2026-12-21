@@ -132,6 +132,7 @@ add_executable(EMCR WIN32
     src/view/autodeclogger/autodecloggerwidget.cpp
     src/view/splashscreen/splashview.cpp
     src/view/confirmdialog/confirmationdialog.cpp
+    src/view/confirmdialog/usbspeeddialog.cpp
     src/view/notifications/notificationstatuswidget.cpp
     src/view/notifications/notificationpopup.cpp
     src/view/autotoggle.cpp
@@ -284,6 +285,7 @@ add_executable(EMCR WIN32
     src/view/autodeclogger/autodecloggerwidget.h
     src/view/splashscreen/splashview.h
     src/view/confirmdialog/confirmationdialog.h
+    src/view/confirmdialog/usbspeeddialog.h
     src/view/notifications/notificationstatuswidget.h
     src/view/notifications/notificationpopup.h
     src/view/autotoggle.h

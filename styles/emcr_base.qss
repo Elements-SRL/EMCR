@@ -25,7 +25,8 @@ QLabel#dlgExitMsg{
     font-weight: 500;
 }
 
-QPushButton#dlgDisconnectBtn{
+QPushButton#dlgDisconnectBtn,
+QPushButton#dlgProceedBtn{
     background-color: @DANGER;
     color: @TEXT_ON_DANGER;
     border: none;
@@ -34,7 +35,8 @@ QPushButton#dlgDisconnectBtn{
     font-size: 12px;
     font-weight: bold;
 }
-QPushButton#dlgDisconnectBtn:hover { 
+QPushButton#dlgDisconnectBtn:hover,
+QPushButton#dlgProceedBtn:hover { 
     background-color: @DANGER_HOVER;
     border-color: @DANGER;
     color: @TEXT_DEFAULT;
