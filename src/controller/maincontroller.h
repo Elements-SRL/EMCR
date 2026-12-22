@@ -47,6 +47,7 @@ public slots:
     void onUpgradeFw();
     void onResetHw();
     void onDeviceConnected(ErrorCodes_t ret);
+    void onUsbSpeedTooLow(QString details);
     void onFtdiDriverError(QString details);
     void onCyUsbDriverError(QString details);
     void onOkDriverError(QString details);
@@ -79,6 +80,7 @@ private:
     /*! Connection state: device lists delivered while connecting/connected must not touch the selection */
     bool connecting = false;
     QString connectingSerial;
+    QString usbSpeedWarning; /*!< Set when the user connects anyway below USB 3: notified once connected */
     std::vector <std::string> lastDevicesList;
 
     DeviceDetector * deviceDetector = nullptr;

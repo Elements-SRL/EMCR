@@ -5,6 +5,7 @@
 #include "errormanager.h"
 #include "globaldefines.h"
 #include "confirmdialog/confirmationdialog.h"
+#include "confirmdialog/usbspeeddialog.h"
 #include "themecontroller.h"
 #include "notificationcenter.h"
 #include <qwt_plot.h>
@@ -24,6 +25,7 @@ MainController::MainController() {
     deviceConnector = new DeviceConnector;
 
     connect(deviceConnector, &DeviceConnector::deviceConnected, this, &MainController::onDeviceConnected);
+    connect(deviceConnector, &DeviceConnector::usbSpeedTooLow, this, &MainController::onUsbSpeedTooLow);
 
     upgradeFwController = new UpgradeFwController;
 
@@ -114,7 +116,9 @@ void MainController::onConnect(bool flag) {
         connecting = true;
         connectingSerial = serial;
         mainWindow->setConnecting(true);  /* Locks button and combo box until onDeviceConnected */
+        usbSpeedWarning.clear();
         deviceConnector->setDeviceId(serial);
+        deviceConnector->setCheckUsbSpeed(true);
         deviceConnector->start();
     }
     else {
@@ -187,6 +191,29 @@ void MainController::onResetHw() {
     msgDisp->resetAsic(false);
 }
 
+/*
+ * The device is connected below USB 3 SuperSpeed: the connector stopped before connecting.
+ * The user chooses whether to connect anyway (the warning is then repeated in the notification center)
+ * or to cancel the connection.
+ */
+void MainController::onUsbSpeedTooLow(QString details) {
+    UsbSpeedDialog dialog(details, mainWindow);
+    if (dialog.exec() == QDialog::Accepted) {
+        usbSpeedWarning = details;
+        deviceConnector->wait();  /* run() already returned: wait until the thread has finished, then restart it */
+        deviceConnector->setCheckUsbSpeed(false);
+        deviceConnector->start();
+        return;
+    }
+
+    connecting = false;
+    mainWindow->setConnecting(false);
+    // Lists received while connecting were not applied
+    mainWindow->setDevicesList(lastDevicesList);
+
+    emit startDetecting();
+}
+
 void MainController::onDeviceConnected(ErrorCodes_t ret) {
     bool connectionSuccessful = (ret == Success);
     connecting = false;
@@ -202,6 +229,11 @@ void MainController::onDeviceConnected(ErrorCodes_t ret) {
 
         mainWindow->showHideConnectedDevice(true);
         notifyCalibrationStatus();  /* Notifies calibration errors/status to user */
+        if (!usbSpeedWarning.isEmpty()) {
+            /*! The user chose to connect below USB 3 SuperSpeed */
+            NotificationCenter::getInstance().addNotification(usbSpeedWarning, NOTIFY_ERROR);
+            usbSpeedWarning.clear();
+        }
 
         msgDisp->getChannelNumberFeatures(voltageChannelsNumber, currentChannelsNumber);
         msgDisp->getBoardsNumberFeatures(boardsNumber);
@@ -217,6 +249,7 @@ void MainController::onDeviceConnected(ErrorCodes_t ret) {
         mainWindow->move(screenGeometry.center() - mainWindow->rect().center());
 
     } else {
+        usbSpeedWarning.clear();
         mainWindow->connectDevice(false, ret);
         mainWindow->showHideConnectedDevice(false);
         NotificationCenter::getInstance().addNotification("Connection failed. Check device connection.", NOTIFY_ERROR);
