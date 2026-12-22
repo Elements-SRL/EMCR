@@ -6,6 +6,7 @@
 #include "protocol/protocollist.h"
 #include "e384commlib_errorcodes.h"
 
+QString commLibCode2error(ErrorCodes_t errorCode); /*!< Description of a commlib error code */
 QString commLibCode2info(ErrorCodes_t errorCode); /*!< Suggestion shown with a commlib error code */
 
 class ErrorManager : QMessageBox {
