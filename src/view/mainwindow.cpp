@@ -460,40 +460,36 @@ void MainWindow::updateConnectingText() {
 }
 
 void MainWindow::connectDevice(bool flag, ErrorCodes_t err) {
-    QString serial = devicesComboBox->itemText(devicesComboBox->currentIndex());
-
     if (flag) {
-        if (err == Success) {
-            devicesComboBox->setEnabled(false);
-            this->createGuiControls();
-            connectBtn->setChecked(true);
-        }
-        else {
-            if (err == ErrorFtdiDriverNotFound) {
-                std::string details;
-                MessageDispatcher::getFtdiDriverStatus(details);
-                ErrorManager e(err, commLibCode2info(err) + "\n\nDetails: " + QString::fromStdString(details));
-            }
-            else if (err == ErrorCyUsbDriverNotFound) {
-                std::string details;
-                MessageDispatcher::getCyUsbDriverStatus(details);
-                ErrorManager e(err, commLibCode2info(err) + "\n\nDetails: " + QString::fromStdString(details));
-            }
-            else if (err == ErrorOkDriverNotFound) {
-                std::string details;
-                MessageDispatcher::getOkDriverStatus(details);
-                ErrorManager e(err, commLibCode2info(err) + "\n\nDetails: " + QString::fromStdString(details));
-            }
-            else {
-                ErrorManager e(err);
-            }
-            this->setConnecting(false);
-        }
+        devicesComboBox->setEnabled(false);
+        this->createGuiControls();
+        connectBtn->setChecked(true);
     }
     else {
         this->destroyGuiControls();
         connectedSerial.clear();
         this->setConnecting(false);
+
+        /*! Connection failed because a library is missing: tell which one and where it was searched.
+         *  The other errors are only notified by MainController::onDeviceConnected */
+        std::string details;
+        switch (err) {
+        case ErrorFtdiDriverNotFound:
+            MessageDispatcher::getFtdiDriverStatus(details);
+            break;
+
+        case ErrorCyUsbDriverNotFound:
+            MessageDispatcher::getCyUsbDriverStatus(details);
+            break;
+
+        case ErrorOkDriverNotFound:
+            MessageDispatcher::getOkDriverStatus(details);
+            break;
+
+        default:
+            return;
+        }
+        ErrorManager e(err, commLibCode2info(err) + "\n\nDetails: " + QString::fromStdString(details));
     }
 }
 

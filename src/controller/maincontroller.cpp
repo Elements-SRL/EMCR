@@ -252,7 +252,13 @@ void MainController::onDeviceConnected(ErrorCodes_t ret) {
         usbSpeedWarning.clear();
         mainWindow->connectDevice(false, ret);
         mainWindow->showHideConnectedDevice(false);
-        NotificationCenter::getInstance().addNotification("Connection failed. Check device connection.", NOTIFY_ERROR);
+
+        QString message = "Connection failed. Check device connection.";
+        if (ret == ErrorFtdiDriverNotFound || ret == ErrorCyUsbDriverNotFound || ret == ErrorOkDriverNotFound) {
+            /*! A library is missing: checking the connection would not help */
+            message = "Connection failed. " + commLibCode2error(ret) + ".";
+        }
+        NotificationCenter::getInstance().addNotification(message, NOTIFY_ERROR);
 
         emit startDetecting();
     }
@@ -776,20 +782,20 @@ void MainController::notifyCalibrationStatus(){
 void MainController::onFtdiDriverError(QString details) {
     ErrorManager em(ErrorFtdiDriverNotFound,
                     "An FTDI USB device is connected, but the FTDI driver library is not available.\n"
-                    "If it is an Elements device, install the FTDI D2XX driver or reinstall " + GLB_SOFTWARE_NAME + ".\n\n"
+                    "Please install dependancies through Elements Drivers installer.\n\n"
                     "Details: " + details);
 }
 
 void MainController::onCyUsbDriverError(QString details) {
     ErrorManager em(ErrorCyUsbDriverNotFound,
-                    "An Elements UDB device is connected, but the USB library (e384_cyusb.dll) is not available.\n"
-                    "Reinstall " + GLB_SOFTWARE_NAME + " or contact Elements support.\n\n"
+                    "An Elements UDB device is connected, but the USB library is not available.\n"
+                    "Contact Elements support to receive missing drivers.\n\n"
                     "Details: " + details);
 }
 
 void MainController::onOkDriverError(QString details) {
     ErrorManager em(ErrorOkDriverNotFound,
-                    "An Opal Kelly USB device is connected, but the Opal Kelly FrontPanel library (okFrontPanel.dll) is not available.\n"
-                    "If it is an Elements device, reinstall " + GLB_SOFTWARE_NAME + " or contact Elements support.\n\n"
+                    "An Opal Kelly USB device is connected, but the Opal Kelly FrontPanel library is not available.\n"
+                    "Please install dependancies through Elements Drivers installer.\n\n"
                     "Details: " + details);
 }

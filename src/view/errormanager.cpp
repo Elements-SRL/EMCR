@@ -254,15 +254,15 @@ QString commLibCode2info(ErrorCodes_t errorCode) {
         break;
 
     case ErrorFtdiDriverNotFound:
-        info = "If an Elements device is connected, install the FTDI D2XX driver or reinstall " + GLB_SOFTWARE_NAME + ".";
+        info = "Please install FTDI drivers dependancies through Elements Drivers installer.";
         break;
 
     case ErrorCyUsbDriverNotFound:
-        info = "An Elements UDB device needs the USB library (e384_cyusb.dll): reinstall " + GLB_SOFTWARE_NAME + " or contact Elements support.";
+        info = "An Elements UDB device needs the USB library (e384_cyusb.dll): contact Elements support to receive such driver.";
         break;
 
     case ErrorOkDriverNotFound:
-        info = "An Elements device based on Opal Kelly needs the FrontPanel library (okFrontPanel.dll): reinstall " + GLB_SOFTWARE_NAME + " or contact Elements support.";
+        info = "Please install Opal Kelly Front Panel library through Elements Drivers installer.";
         break;
 
     case ErrorEepromAlreadyConnected:
